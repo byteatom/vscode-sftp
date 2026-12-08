@@ -154,28 +154,26 @@ export default class RemoteTreeData
       return !ignore.ignores(relativePath);
     }
 
-    return fileEntries
-      .filter(filterFile)
-      .map(file => {
-        const isDirectory = file.type === FileType.Directory;
-        const newResource = UResource.updateResource(item.resource, {
-          remotePath: file.fspath,
-        });
-        const mapItem = this._map.get(newResource.uri.query);
-        if (mapItem) {
-          return mapItem;
-        } else {
-          const newItem = {
-            resource: UResource.updateResource(item.resource, {
-              remotePath: file.fspath,
-            }),
-            isDirectory,
-          };
-          this._map.set(newItem.resource.uri.query, newItem);
-          return newItem;
+    const children = await Promise.all(fileEntries.filter(filterFile).map(async file => {
+      let isDirectory = file.type === FileType.Directory;
+      if (file.type === FileType.SymbolicLink) {
+        try {
+          isDirectory = (await remotefs.stat(file.fspath)).type === FileType.Directory;
+        } catch {
+          // A broken or inaccessible link should not prevent listing its siblings.
         }
-      })
-      .sort(dirFirstSort);
+      }
+      const resource = UResource.updateResource(item.resource, { remotePath: file.fspath });
+      const cached = this._map.get(resource.uri.query);
+      if (cached) {
+        cached.isDirectory = isDirectory;
+        return cached;
+      }
+      const child = { resource, isDirectory };
+      this._map.set(resource.uri.query, child);
+      return child;
+    }));
+    return children.sort(dirFirstSort);
   }
 
   async getParent(item: ExplorerChild): Promise<ExplorerItem> {

@@ -160,8 +160,7 @@
       },
       "password": {
         "type": "string",
-        "description": "Password for password-based user authentication.",
-        "default": ""
+        "description": "Password for password-based user authentication."
       },
       "remotePath": {
         "type": "string",

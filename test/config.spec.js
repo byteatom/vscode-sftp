@@ -9,7 +9,7 @@ const configScheme = {
   host: Joi.string().required(),
   port: Joi.number().integer(),
   username: Joi.string().required(),
-  password: nullable(Joi.string()),
+  password: Joi.string().allow(''),
 
   agent: nullable(Joi.string()),
   privateKeyPath: nullable(Joi.string()),
@@ -47,7 +47,6 @@ describe("validation config", () => {
       host: 'host',
       port: 22,
       username: 'username',
-      password: null,
       protocol: 'sftp',
       agent: null,
       privateKeyPath: null,

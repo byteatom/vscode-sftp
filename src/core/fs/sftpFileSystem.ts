@@ -55,6 +55,15 @@ export default class SFTPFileSystem extends RemoteFileSystem {
     return new SSHClient(option);
   }
 
+  stat(path: string): Promise<FileStats> {
+    return new Promise((resolve, reject) => {
+      this.sftp.stat(path, (err, attrs) => {
+        if (err) return reject(err);
+        resolve(this.toFileStat(attrs));
+      });
+    });
+  }
+
   lstat(path: string): Promise<FileStats> {
     return new Promise((resolve, reject) => {
       this.sftp.lstat(path, (err, stat) => {

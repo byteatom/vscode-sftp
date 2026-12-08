@@ -17,6 +17,10 @@ export default class LocalFileSystem extends FileSystem {
     };
   }
 
+  async stat(path: string): Promise<FileStats> {
+    return this.toFileStat(await fse.stat(path));
+  }
+
   lstat(path: string): Promise<FileStats> {
     return new Promise((resolve, reject) => {
       fs.lstat(path, (err, stat: fs.Stats) => {

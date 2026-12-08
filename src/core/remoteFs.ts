@@ -11,10 +11,9 @@ import {
 } from './fs';
 import localFs from './localFs';
 
-function hashOption(opiton) {
-  return Object.keys(opiton)
-    .map(key => opiton[key])
-    .join('');
+function hashOption(option) {
+  // Keep missing credentials distinct from an explicitly empty password.
+  return JSON.stringify(option);
 }
 
 class KeepAliveRemoteFs {

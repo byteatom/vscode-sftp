@@ -79,6 +79,22 @@ export default class FTPFileSystem extends RemoteFileSystem {
     return new FTPClient(option);
   }
 
+  async stat(path: string): Promise<FileStats> {
+    let attrs = await this.lstat(path);
+    const visited = new Set<string>();
+    while (attrs.type === FileType.SymbolicLink) {
+      if (!attrs.target || visited.has(path) || visited.size >= 40) {
+        throw new Error(`Cannot resolve symbolic link: ${path}`);
+      }
+      visited.add(path);
+      path = this.pathResolver.isAbsolute(attrs.target)
+        ? attrs.target
+        : this.pathResolver.join(this.pathResolver.dirname(path), attrs.target);
+      attrs = await this.lstat(path);
+    }
+    return attrs;
+  }
+
   async lstat(path: string): Promise<FileStats> {
     if (path === '/') {
       return {

@@ -28,7 +28,7 @@ interface Host {
   host: string;
   port: number;
   username: string;
-  password: string;
+  password?: string;
   remotePath: string;
   connectTimeout: number;
 }
